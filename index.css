@@ -1,0 +1,294 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,400..600&display=swap');
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   TODO design tokens — light blue identity.
+   Scoped by [data-theme] so light and dark render side by side.
+   Mirrors Compose `TodoColors` light/dark schemes 1:1.
+------------------------------------------------------------------- */
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #faf8f4;
+  --bg-2: #ffffff;
+  --bg-3: #f2efe9;
+  --surface: rgba(255, 255, 255, 0.8);
+  --surface-hi: rgba(255, 255, 255, 0.97);
+  --surface-2: #f5f3ef;
+  --spec: 0.55;
+  --ink: #1c1f24;
+  --ink-2: #4d5460;
+  --ink-3: #868d98;
+  --ink-4: #bfc4cb;
+  --hairline: rgba(28, 31, 36, 0.07);
+  --hairline-2: rgba(28, 31, 36, 0.11);
+
+  --glass: rgba(255, 255, 255, 0.7);
+  --glass-2: rgba(255, 255, 255, 0.74);
+  --glass-3: rgba(255, 255, 255, 0.9);
+  --glass-edge: rgba(28, 31, 36, 0.07);
+  --glass-hi: rgba(255, 255, 255, 0.9);
+
+  --accent: #5b9bff;
+  --accent-strong: #3478e5;
+  --accent-ink: #2463cc;
+  --accent-soft: #eaf3ff;
+  --accent-softer: #f3f8ff;
+  --on-accent: #ffffff;
+  --accent-grad: linear-gradient(165deg, #82ccff 0%, #5a9fff 50%, #3f84f0 100%);
+  --ring-a: #a8e2ff;
+  --ring-b: #5b9bff;
+  --ring-c: #3478e5;
+
+  --p-high: #e0524a;
+  --p-med: #dc9330;
+  --p-low: #8a94a6;
+  --danger: #d9443c;
+  --danger-soft: rgba(217, 68, 60, 0.09);
+
+  --shadow-1: 0 1px 2px rgba(20, 24, 32, 0.04), 0 2px 10px -4px rgba(20, 24, 32, 0.06);
+  --shadow-2: 0 2px 6px rgba(20, 24, 32, 0.04), 0 12px 32px -12px rgba(20, 24, 32, 0.16);
+  --shadow-3: 0 6px 16px rgba(20, 24, 32, 0.06), 0 28px 64px -20px rgba(20, 24, 32, 0.28);
+  --shadow-accent: 0 6px 16px -6px rgba(52, 120, 229, 0.5);
+
+  --ambient-1: rgba(141, 187, 255, 0.3);
+  --ambient-2: rgba(150, 228, 255, 0.24);
+  --scrim: rgba(24, 28, 36, 0.24);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --bg-2: #12151b;
+  --bg-3: #191d24;
+  --surface: rgba(24, 27, 35, 0.78);
+  --surface-hi: rgba(38, 43, 54, 0.8);
+  --surface-2: #1c2028;
+  --spec: 0.09;
+  --ink: #f2f4f7;
+  --ink-2: #b3b9c3;
+  --ink-3: #7b828e;
+  --ink-4: #4b515b;
+  --hairline: rgba(255, 255, 255, 0.06);
+  --hairline-2: rgba(255, 255, 255, 0.1);
+
+  --glass: rgba(30, 34, 42, 0.62);
+  --glass-2: rgba(28, 32, 40, 0.7);
+  --glass-3: rgba(34, 38, 47, 0.92);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --glass-hi: rgba(255, 255, 255, 0.07);
+
+  --accent: #5ecbff;
+  --accent-strong: #84d9ff;
+  --accent-ink: #a6e5ff;
+  --accent-soft: rgba(94, 203, 255, 0.14);
+  --accent-softer: rgba(94, 203, 255, 0.07);
+  --on-accent: #04192b;
+  --accent-grad: linear-gradient(165deg, #9ae6ff 0%, #5ecbff 50%, #3aa8f5 100%);
+  --ring-a: #c8f3ff;
+  --ring-b: #74d6ff;
+  --ring-c: #3a9cf5;
+
+  --p-high: #ff7a70;
+  --p-med: #f2b35a;
+  --p-low: #8f9aad;
+  --danger: #ff6b63;
+  --danger-soft: rgba(255, 107, 99, 0.12);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.3), 0 16px 36px -14px rgba(0, 0, 0, 0.7);
+  --shadow-3: 0 10px 24px rgba(0, 0, 0, 0.4), 0 32px 72px -20px rgba(0, 0, 0, 0.8);
+  --shadow-accent: 0 6px 22px -6px rgba(94, 203, 255, 0.5);
+
+  --ambient-1: rgba(70, 160, 255, 0.18);
+  --ambient-2: rgba(60, 215, 255, 0.1);
+  --scrim: rgba(0, 0, 0, 0.5);
+}
+
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-hairline: var(--hairline);
+  --color-hairline-2: var(--hairline-2);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-softer: var(--accent-softer);
+  --color-on-accent: var(--on-accent);
+  --color-p-high: var(--p-high);
+  --color-p-med: var(--p-med);
+  --color-p-low: var(--p-low);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-glass: var(--glass);
+  --color-glass-2: var(--glass-2);
+  --color-glass-3: var(--glass-3);
+  --shadow-e1: var(--shadow-1);
+  --shadow-e2: var(--shadow-2);
+  --shadow-e3: var(--shadow-3);
+  --shadow-accent: var(--shadow-accent);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: #0b0d12;
+  }
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Surfaces
+   .surface   — solid cards & lists (no blur). Clean and readable.
+   .glass     — small floating controls      (blur 20, ~70% fill)
+   .glass-2   — tab bar, top bar, sheets      (blur 28, ~74% fill)
+   .glass-3   — dialogs, toasts, popovers     (blur 32, ~90% fill)
+   Glass edge = 0.5px hairline + 1px inner top highlight.
+------------------------------------------------------------------- */
+@layer components {
+  /* Glass card without live blur: translucent fill + inner top highlight.
+     Reads as glass over the ambient light at zero compositing cost. */
+  .surface {
+    position: relative;
+    background: linear-gradient(180deg, var(--surface-hi), var(--surface) 70%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 0 0 1px var(--hairline),
+      var(--shadow-1);
+  }
+  /* Specular sheen for floating glass (tab bar, add button) */
+  .specular::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, var(--spec)) 0%, rgba(255, 255, 255, 0) 48%);
+    pointer-events: none;
+  }
+  .glass,
+  .glass-2,
+  .glass-3 {
+    position: relative;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      inset 0 0 0 0.5px var(--glass-edge),
+      inset 0 1px 0 var(--glass-hi),
+      var(--shadow-1);
+  }
+  .glass-2 {
+    background: var(--glass-2);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    backdrop-filter: blur(28px) saturate(190%);
+    box-shadow:
+      inset 0 0 0 0.5px var(--glass-edge),
+      inset 0 1px 0 var(--glass-hi),
+      var(--shadow-2);
+  }
+  .glass-3 {
+    background: var(--glass-3);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    backdrop-filter: blur(32px) saturate(190%);
+    box-shadow:
+      inset 0 0 0 0.5px var(--glass-edge),
+      inset 0 1px 0 var(--glass-hi),
+      var(--shadow-3);
+  }
+
+  .accent-fill {
+    background: var(--accent-grad);
+    color: var(--on-accent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      var(--shadow-accent);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--hairline);
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--hairline), transparent);
+    animation: shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+/* Static gallery frames: drop live blur for performance */
+[data-static='true'] .glass,
+[data-static='true'] .glass-2,
+[data-static='true'] .glass-3 {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-static='true'] *,
+[data-static='true'] *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Circular reveal theme transition (View Transitions API).
+   Compose: clip the new theme snapshot with an expanding circle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 560ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
+}
