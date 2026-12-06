@@ -8,47 +8,142 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: todo-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build installable Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
+      - name: Restore the original app source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "Design Premium TODO App.zip"
+          mkdir -p app-src
+          unzip -q "Design Premium TODO App.zip" -d app-src
+          test -f app-src/src/main.tsx
+          test -f app-src/.figma/make/site.json
+          test -f app-src/utils/supabase/info.tsx
+          # Apply the Android OAuth bridge already prepared for this app.
+          cp auth.tsx app-src/src/lib/auth.tsx
+          cp supabase.ts app-src/src/lib/supabase.ts
+
+      - name: Configure Capacitor Android
+        working-directory: app-src
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+          p.dependencies ??= {}
+          Object.assign(p.dependencies, {
+            '@capacitor/core': '^7.4.3',
+            '@capacitor/app': '^7.0.1',
+            '@capacitor/browser': '^7.0.1',
+            '@capacitor/android': '^7.4.3'
+          })
+          p.devDependencies ??= {}
+          p.devDependencies['@capacitor/cli'] = '^7.4.3'
+          p.scripts ??= {}
+          p.scripts['android:sync'] = 'cap sync android'
+          p.scripts['android:open'] = 'cap open android'
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n')
+          NODE
+
+          cat > capacitor.config.ts <<'EOF'
+          import type { CapacitorConfig } from '@capacitor/cli'
+          const config: CapacitorConfig = {
+            appId: 'com.todo.app',
+            appName: 'TODO',
+            webDir: 'dist',
+            android: { allowMixedContent: false },
+          }
+          export default config
+          EOF
+
+          mkdir -p /tmp/todo-launcher-icons
+          cp -R android/app/src/main/res/mipmap-* /tmp/todo-launcher-icons/
+          rm -rf android
+
       - name: Install dependencies
+        working-directory: app-src
         run: npm install --no-audit --no-fund
 
       - name: Build web app
+        working-directory: app-src
         run: npm run build
 
-      - name: Generate Android project
+      - name: Generate native Android project
+        working-directory: app-src
         run: npx cap add android
 
-      - name: Patch Android app configuration
-        run: node patch-android.mjs
+      - name: Restore TODO launcher icons and configure OAuth deep link
+        working-directory: app-src
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -R /tmp/todo-launcher-icons/mipmap-* android/app/src/main/res/
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          const file = 'android/app/src/main/AndroidManifest.xml'
+          let xml = fs.readFileSync(file, 'utf8')
+          const marker = '<!-- TODO Supabase OAuth deep link -->'
+          if (!xml.includes(marker)) {
+            const intent = `
+                    ${marker}
+                    <intent-filter>
+                        <action android:name="android.intent.action.VIEW" />
+                        <category android:name="android.intent.category.DEFAULT" />
+                        <category android:name="android.intent.category.BROWSABLE" />
+                        <data android:scheme="com.todo.app" android:host="auth" android:pathPrefix="/callback" />
+                    </intent-filter>`
+            const activity = /<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>/
+            if (!activity.test(xml)) throw new Error('MainActivity declaration not found in generated AndroidManifest.xml')
+            xml = xml.replace(activity, match => match + intent)
+            fs.writeFileSync(file, xml)
+          }
+          NODE
 
-      - name: Sync Capacitor
+      - name: Sync Capacitor Android project
+        working-directory: app-src
         run: npx cap sync android
 
       - name: Build debug APK
-        working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        working-directory: app-src/android
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
 
-      - name: Upload APK artifact
+      - name: Verify APK output
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app-src/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          file "$APK"
+          sha256sum "$APK"
+
+      - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
           name: TODO-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: app-src/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
