@@ -116,7 +116,7 @@ jobs:
                         <category android:name="android.intent.category.BROWSABLE" />
                         <data android:scheme="com.todo.app" android:host="auth" android:pathPrefix="/callback" />
                     </intent-filter>`
-            const activity = /<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>/
+            const activity = /<activity\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>/
             if (!activity.test(xml)) throw new Error('MainActivity declaration not found in generated AndroidManifest.xml')
             xml = xml.replace(activity, match => match + intent)
             fs.writeFileSync(file, xml)
