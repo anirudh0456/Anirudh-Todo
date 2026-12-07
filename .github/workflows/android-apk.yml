@@ -126,6 +126,32 @@ jobs:
           }
           NODE
 
+      - name: Generate approved Midnight Liquid Glass launcher icons
+        working-directory: app-src
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet cairosvg
+          python - <<'PY'
+          from pathlib import Path
+          import cairosvg
+          import io
+          from PIL import Image
+          svg = Path('../assets/todo-liquid-glass-icon.svg').read_bytes()
+          res = Path('android/app/src/main/res')
+          for density, size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              folder = res / f'mipmap-{density}'
+              folder.mkdir(parents=True, exist_ok=True)
+              png = cairosvg.svg2png(bytestring=svg, output_width=size, output_height=size)
+              image = Image.open(io.BytesIO(png)).convert('RGBA')
+              image.save(folder / 'ic_launcher.png', optimize=True)
+              image.save(folder / 'ic_launcher_round.png', optimize=True)
+          # Use the full premium artwork as the launcher icon on all Android versions.
+          for folder in res.glob('mipmap-anydpi-v26'):
+              for name in ('ic_launcher.xml','ic_launcher_round.xml'):
+                  (folder / name).unlink(missing_ok=True)
+          PY
+          python -m pip install --quiet pillow
       - name: Sync Capacitor Android project
         working-directory: app-src
         run: npx cap sync android
