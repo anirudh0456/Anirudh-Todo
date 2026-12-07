@@ -1,13 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<defs>
-  <linearGradient id="tick" x1="0.18" y1="0.08" x2="0.82" y2="0.92">
-    <stop offset="0" stop-color="#FFFFFF"/>
-    <stop offset="0.58" stop-color="#F7FAFF"/>
-    <stop offset="1" stop-color="#DCE8FF"/>
-  </linearGradient>
-</defs>
-<rect width="1024" height="1024" rx="300" fill="#2B60E5"/>
-<path d="M292 508 L455 671 Q485 701 516 670 L832 354"
-      fill="none" stroke="url(#tick)" stroke-width="122"
-      stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 440 440">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B61E8"/>
+      <stop offset="1" stop-color="#285DE0"/>
+    </linearGradient>
+    <linearGradient id="check" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#F9FBFF"/>
+      <stop offset="1" stop-color="#D8E4FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="440" height="440" rx="110" fill="url(#blue)"/>
+  <path d="M142 225 L258 341 Q281 364 304 341 L450 195"
+        fill="none" stroke="#5B83E8" stroke-width="72"
+        stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+  <path d="M88 202 L205 319 Q228 342 251 319 L430 140"
+        fill="none" stroke="url(#check)" stroke-width="76"
+        stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
