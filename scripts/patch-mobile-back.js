@@ -99,4 +99,22 @@ const write = (p, s) => fs.writeFileSync(path.join(root, p), s)
   write(p, s)
 }
 
-console.log('Applied startup and Android back-navigation fixes.')
+// Keep successful sign-ins across app launches so the user returns directly
+// to Home. Explicit sign-out remains the way to return to the sign-in screen.
+{
+  const p = 'src/lib/supabase.ts'
+  let s = read(p)
+  s = s.replace("const pick = () => (localStorage.getItem(REMEMBER) === '0' ? sessionStorage : localStorage)", "const pick = () => localStorage")
+  s = s.replace("export const setRemember = (on: boolean) => localStorage.setItem(REMEMBER, on ? '1' : '0')", "export const setRemember = (_on: boolean) => localStorage.setItem(REMEMBER, '1')")
+  if (!s.includes('const pick = () => localStorage')) throw new Error('Could not enforce persistent local auth storage')
+  write(p, s)
+}
+{
+  const p = 'src/lib/auth.tsx'
+  let s = read(p)
+  s = s.replace('  setRemember(remember)\n  const { error } = await supabase.auth.signInWithPassword', "  setRemember(true)\n  const { error } = await supabase.auth.signInWithPassword")
+  if (!s.includes('setRemember(true)\n  const { error } = await supabase.auth.signInWithPassword')) throw new Error('Could not enforce persistent sign-in')
+  write(p, s)
+}
+
+console.log('Applied startup, persistent sign-in, and Android back-navigation fixes.')
