@@ -11,10 +11,10 @@
     </linearGradient>
   </defs>
   <rect width="440" height="440" rx="110" fill="url(#blue)"/>
-  <path d="M142 225 L258 341 Q281 364 304 341 L450 195"
+  <path d="M142 225 L258 341 Q281 364 304 341 L450 125"
         fill="none" stroke="#5B83E8" stroke-width="72"
         stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
-  <path d="M88 202 L205 319 Q228 342 251 319 L430 140"
+  <path d="M88 202 L205 319 Q228 342 251 319 L430 70"
         fill="none" stroke="url(#check)" stroke-width="76"
         stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
