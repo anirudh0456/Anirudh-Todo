@@ -131,7 +131,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --quiet cairosvg
+          python -m pip install --quiet cairosvg pillow
           python - <<'PY'
           from pathlib import Path
           import cairosvg
@@ -151,7 +151,6 @@ jobs:
               for name in ('ic_launcher.xml','ic_launcher_round.xml'):
                   (folder / name).unlink(missing_ok=True)
           PY
-          python -m pip install --quiet pillow
       - name: Sync Capacitor Android project
         working-directory: app-src
         run: npx cap sync android
