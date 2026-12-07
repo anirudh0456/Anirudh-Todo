@@ -46,6 +46,9 @@ jobs:
           cp auth.tsx app-src/src/lib/auth.tsx
           cp supabase.ts app-src/src/lib/supabase.ts
 
+      - name: Remove intro delay and enable Android back navigation
+        run: node scripts/patch-mobile-back.js app-src
+
       - name: Configure Capacitor Android
         working-directory: app-src
         shell: bash
