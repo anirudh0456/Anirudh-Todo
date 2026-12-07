@@ -153,11 +153,6 @@ jobs:
               image.save(folder / 'ic_launcher.png', optimize=True)
               image.save(folder / 'ic_launcher_round.png', optimize=True)
               image.save(folder / 'ic_launcher_foreground.png', optimize=True)
-          values = res / 'values'
-          values.mkdir(parents=True, exist_ok=True)
-          (values / 'ic_launcher_colors.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
-          <resources><color name="ic_launcher_background">#2B61E8</color></resources>
-          ''')
           adaptive = res / 'mipmap-anydpi-v26'
           adaptive.mkdir(parents=True, exist_ok=True)
           xml = '''<?xml version="1.0" encoding="utf-8"?>
